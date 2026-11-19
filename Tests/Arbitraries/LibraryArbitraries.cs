@@ -4,32 +4,61 @@ using Library_Book_Borrowing_System.Domain;
 
 namespace Library_Book_Borrowing_System.Tests.Arbitraries
 {
-    // Зразки з проєкту лекції: FuelTankGen (залежні значення), VehicleGen (генератор з генератора).
     public static class LibraryArbitraries
     {
-        // ISBN: рядок з 10 або 13 цифр (Gen.OneOf двох генераторів).
         public static Arbitrary<string> Isbn()
         {
-            throw new NotImplementedException();
-        }
+            var isbn10 = Gen.ArrayOf(Gen.Choose(0, 9), 10)
+                .Select(digits => string.Concat(digits));
 
-        // Назва книги: Gen.Elements(...) з кількох назв.
+            var isbn13 = Gen.ArrayOf(Gen.Choose(0, 9), 13)
+                .Select(digits => string.Concat(digits));
+
+            return Gen.OneOf(isbn10, isbn13).ToArbitrary();
+        }
         private static Gen<string> Title()
         {
-            throw new NotImplementedException();
+            return Gen.Elements(
+                "Clean Code",
+                "The Pragmatic Programmer",
+                "Design Patterns",
+                "C# in Depth",
+                "Refactoring"
+            );
         }
-
-        // Book: використайте Isbn().Generator і Title(); кількість копій >= 1
-        // (конструктор кидає ArgumentException для 0). Включіть граничний випадок 1.
+        private static Gen<string> UserName()
+        {
+            return Gen.Elements(
+                "Олена Коваль",
+                "Максим Ткаченко",
+                "Ірина Бондар",
+                "Андрій Шевчук",
+                "Марія Савченко"
+            );
+        }
+        private static Gen<int> ValidCopies()
+        {
+            return Gen.OneOf(
+                Gen.Constant(1),
+                Gen.Choose(1, 10)
+            );
+        }
         public static Arbitrary<Book> Book()
         {
-            throw new NotImplementedException();
-        }
+            var bookGen =
+                from isbn in Isbn().Generator
+                from title in Title()
+                from copies in ValidCopies()
+                select new Book(isbn, title, copies);
 
-        // User: Id генерується автоматично (Guid), від генератора потрібне лише ім'я.
+            return bookGen.ToArbitrary();
+        }
         public static Arbitrary<User> User()
         {
-            throw new NotImplementedException();
+            var userGen = UserName()
+                .Select(name => new User(name));
+
+            return userGen.ToArbitrary();
         }
     }
 }
