@@ -49,9 +49,22 @@ namespace Library_Book_Borrowing_System.Tests.Arbitraries
                 from isbn in Isbn().Generator
                 from title in Title()
                 from copies in ValidCopies()
-                select new Book(isbn, title, copies);
+                from borrowed in Gen.Choose(0, copies)
+                select CreateBook(isbn, title, copies, borrowed);
 
             return bookGen.ToArbitrary();
+        }
+        private static Book CreateBook(string isbn, string title,
+        int copies, int borrowed)
+        {
+            var book = new Book(isbn, title, copies);
+
+            for (int i = 0; i < borrowed; i++)
+            {
+                book.Borrow();
+            }
+
+            return book;
         }
         public static Arbitrary<User> User()
         {
